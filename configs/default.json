@@ -2,10 +2,53 @@
   "seed": 42,
   "window_size": 30,
   "val_size": 0.2,
-  "ridge_alphas": [0.1, 1, 10, 100, 1000],
+  "rul_cap": 125,
+  "val_cutoffs_per_engine": 5,
+  "ridge_alphas": [
+    0.1,
+    1,
+    10,
+    100,
+    1000
+  ],
   "random_forest": {
     "n_estimators": 100,
     "max_features": "sqrt",
     "min_samples_leaf": 3
+  },
+  "models": {
+    "simplernn": {
+      "units": [
+        64
+      ],
+      "dropout": 0.2,
+      "dense_units": 16
+    },
+    "lstm": {
+      "units": [
+        64,
+        32
+      ],
+      "dropout": 0.2,
+      "dense_units": 16
+    },
+    "gru": {
+      "units": [
+        64,
+        32
+      ],
+      "dropout": 0.2,
+      "dense_units": 16
+    }
+  },
+  "train": {
+    "optimizer": "adam",
+    "learning_rate": 0.001,
+    "momentum": 0.9,
+    "clipnorm": 1.0,
+    "batch_size": 256,
+    "max_epochs": 40,
+    "patience": 8,
+    "loss": "mse"
   }
 }
