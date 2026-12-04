@@ -1,5 +1,8 @@
-numpy==2.5.4
-pandas==3.0.6
-scikit-learn==1.9.1
-matplotlib==3.11.2
-ipython==9.19.1
+# Pinned versions. Tested with Python 3.10, 3.11 and 3.12.
+# On Google Colab, TensorFlow is already installed; the rest install as usual.
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.7.2
+matplotlib==3.10.6
+joblib==1.6.0
+tensorflow-cpu==2.20.0
