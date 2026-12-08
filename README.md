@@ -64,9 +64,9 @@ The two learned baselines cut the RMSE by about 57-59% compared with the trivial
 Every run is one row of `experiments/experiment\_log.csv`, with its hyperparameters, parameter count, epochs, training time and both validation views. `experiments/baseline\_results.csv` keeps the baseline table in the older wide format.
 
 **Single seed.** Every number above is one run with seed 42. TensorFlow on a GPU is not bit-reproducible, so re-running the same notebook with the same seed moves the numbers: a second run of Model A moved its test RMSE from 18.26 to 16.70. Differences of about one cycle are noise, and this table is a first comparison rather than a final ranking. Three-seed means and standard deviations are the next step (see [Project status](#8-project-status)).
-### Member 5: Experiments and optimization
+### Experiments and optimization
 
-Implemented in `notebooks/05-experiments.ipynb`. This stage compares recurrent architectures, tunes the training configuration, performs ablation studies, demonstrates a manual training step with `tf.GradientTape`, and evaluates the final configuration across three random seeds.
+Implemented in `notebooks/05_experiment_optimization.ipynb`. This stage compares recurrent architectures, tunes the training configuration, performs ablation studies, demonstrates a manual training step with `tf.GradientTape`, and evaluates the final configuration across three random seeds.
 
 **Architecture comparison (validation selection set):** LSTM achieved an RMSE of 26.529, while GRU achieved 26.500. The results were very close; GRU was selected as the more parameter-efficient option (26,081 parameters compared with 34,209 for LSTM).
 
