@@ -152,4 +152,61 @@ Training runs from the notebooks, or from the terminal with `python -m src.train
 1. A. Saxena and K. Goebel (2008). "Turbofan Engine Degradation Simulation Data Set", NASA Ames Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA.
 2. A. Saxena, K. Goebel, D. Simon and N. Eklund (2008). "Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation", Proceedings of the 1st International Conference on Prognostics and Health Management (PHM08), Denver, CO.
 
+## 11. Member 5 – Experiments and Optimization
 
+Implemented in `notebooks/05-experiments.ipynb`. This section records the experiments performed by Member 5 on the NASA C-MAPSS FD001 sequence track. The notebook includes the setup needed to run Member 5's work independently, using the data preparation, validation utilities and target scale required from the earlier members.
+
+**Experiments performed**
+
+* **LSTM vs GRU:** compared the two recurrent architectures using the selection validation set. The GRU was selected because it achieved a very similar validation RMSE with fewer trainable parameters.
+* **Hyperparameter tuning:** tested learning rate, batch size, optimizer and network width, changing one factor at a time.
+* **Optimizer-specific learning-rate sweep:** tested four learning rates for SGD, SGD with momentum, RMSprop and Adam.
+* **Combined configuration:** compared the combined configuration with the reference configuration and selected the better validation result.
+* **Ablation studies:** evaluated the effect of dropout, gradient clipping, recurrent network depth, early stopping and the `cycle` feature.
+* **Manual training step:** implemented a training step using `tf.GradientTape` and manual gradient clipping.
+* **Final training:** trained the final configuration using three seeds (42, 123 and 2026), generated learning curves and evaluated the final models on the test set in the final evaluation stage.
+
+**Final configuration**
+
+| Setting | Selected value |
+|---|---|
+| Recurrent cell | GRU |
+| Window size | 30 |
+| Recurrent layers | 64 / 32 units |
+| Dense layer | 16 units |
+| Dropout | 0.2 |
+| Optimizer | RMSprop |
+| Learning rate | 0.001 |
+| Gradient clipping | `clipnorm = 1` |
+| Batch size | 128 |
+| Cycle feature | Used |
+
+**Three-seed validation results**
+
+| Metric | Mean | Standard deviation |
+|---|---:|---:|
+| Selection validation RMSE | 24.783 | 1.683 |
+| Validation RMSE | 17.026 | 3.307 |
+| Validation MAE | 12.465 | 2.770 |
+| Validation R2 | 0.889 | 0.043 |
+| Validation NASA score | 167.2 | 105.421 |
+
+**Final test results (three seeds)**
+
+| Metric | Mean | Standard deviation |
+|---|---:|---:|
+| Test RMSE | 25.377 | 2.496 |
+| Test MAE | 19.151 | 1.771 |
+| Test R2 | 0.625 | 0.072 |
+| Test NASA score | 3598.326 | 1787.003 |
+
+The deployment model was selected using the validation selection RMSE only. The test results were used for final evaluation and were not used to tune or select the model. These Member 5 results are reported separately from the model comparison in Section 5; preprocessing and target-definition consistency should be confirmed before comparing the two result tables directly.
+
+**Generated files**
+
+* `experiments/experiment_log.csv` – shared log containing the experiment runs and their hyperparameters and metrics.
+* `experiments/member5/optimizer_lr_results.csv` – optimizer-specific learning-rate sweep results.
+* `experiments/member5/three_seed_validation_summary.csv` – three-seed validation summary.
+* `experiments/member5/final_test_results.csv` and `experiments/member5/final_test_summary.csv` – final test results.
+* `models/member5/final_model.keras` – selected deployment model.
+* `models/member5/best_configuration.json` – selected configuration, seed and preprocessing information required for inference.
