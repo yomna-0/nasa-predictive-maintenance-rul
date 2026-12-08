@@ -149,7 +149,7 @@ All random seeds are fixed (`42`).
 |1. Topic settled (problem, dataset, metric, roles)|Done|
 |2. Baselines ready (EDA, leak-free preprocessing, two baselines)|Done|
 |3. Neural Networks (3 architectures, hand parameter counts, first curves)|Done for the three architectures, single seed|
-|4. Tuning, ablations, 3-seed final result, error analysis|Planned|
+|4. Tuning, ablations, 3-seed final result, error analysis|Done|
 |Final: inference pipeline (`predict.py`), demo, report, slides|Planned|
 
 Training runs from the notebooks, or from the terminal with `python -m src.train --model all` once `src/train.py` is merged; the demo command will be added with the inference pipeline.
