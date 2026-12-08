@@ -128,7 +128,8 @@ All random seeds are fixed (`42`).
 │   ├── 02\_data\_preprocessing.ipynb   data preparation
 │   ├── BaselineModels.ipynb          trivial, Ridge and Random Forest baselines
 │   ├── 03\_model\_a\_simplernn.ipynb    Model A: SimpleRNN, end to end
-│   └── 04\_models\_b\_c\_lstm\_gru.ipynb  Models B and C: LSTM and GRU, end to end
+│   ├── 04_models_b_c_lstm_gru.ipynb  Models B and C: LSTM and GRU, end to end
+│   └── 05_experiment_optimization.ipynb  Experiments and Optimization
 ├── experiments/
 │   ├── baseline\_results.csv          baseline results (validation and test)
 │   └── experiment\_log.csv            every run: hyperparameters, parameters, epochs, metrics
