@@ -64,6 +64,28 @@ The two learned baselines cut the RMSE by about 57-59% compared with the trivial
 Every run is one row of `experiments/experiment\_log.csv`, with its hyperparameters, parameter count, epochs, training time and both validation views. `experiments/baseline\_results.csv` keeps the baseline table in the older wide format.
 
 **Single seed.** Every number above is one run with seed 42. TensorFlow on a GPU is not bit-reproducible, so re-running the same notebook with the same seed moves the numbers: a second run of Model A moved its test RMSE from 18.26 to 16.70. Differences of about one cycle are noise, and this table is a first comparison rather than a final ranking. Three-seed means and standard deviations are the next step (see [Project status](#8-project-status)).
+### Member 5: Experiments and optimization
+
+Implemented in `notebooks/05-experiments.ipynb`. This stage compares recurrent architectures, tunes the training configuration, performs ablation studies, demonstrates a manual training step with `tf.GradientTape`, and evaluates the final configuration across three random seeds.
+
+**Architecture comparison (validation selection set):** LSTM achieved an RMSE of 26.529, while GRU achieved 26.500. The results were very close; GRU was selected as the more parameter-efficient option (26,081 parameters compared with 34,209 for LSTM).
+
+**Hyperparameter experiments:** the notebook tested learning rates (0.0003, 0.001, 0.003), batch sizes (128, 256, 512), four optimizers (SGD, SGD with momentum, RMSprop, Adam), optimizer-specific learning rates, and recurrent layer widths (32/16, 64/32, 128/64). RMSprop achieved the best optimizer-comparison validation selection RMSE (25.696). The selected combined configuration used a GRU with 2 recurrent layers (64/32 units), Dense(16), dropout 0.2, RMSprop, learning rate 0.001, gradient clipping (`clipnorm=1`), batch size 128, and a 30-cycle input window.
+
+**Ablation studies:** removing dropout increased validation selection RMSE from 25.466 to 27.470; using one recurrent layer increased it to 26.538; and removing the cycle feature increased it to 25.926. Removing gradient clipping made almost no difference to this metric (25.466). Disabling Early Stopping increased validation selection RMSE to 31.766, although its results on the separate small validation view differed, so the observations should be interpreted across both validation views.
+
+**Final three-seed results:** the final configuration was evaluated with seeds 42, 123 and 2026. The following results are reported as mean ± standard deviation:
+
+|Metric|Validation mean|Validation std|Test mean|Test std|
+|-|-:|-:|-:|-:|
+|RMSE|17.026|3.307|25.377|2.496|
+|MAE|12.465|2.770|19.151|1.771|
+|R2|0.889|0.043|0.625|0.072|
+|NASA score|167.2|105.421|3598.326|1787.003|
+
+The deployment seed was selected using validation results only (seed 2026). The test results above belong to the final evaluation stage and were not used to tune or select the configuration. These Member 5 results are reported separately from the Section 5 comparison table; the preprocessing and target setup should be aligned across the project before combining the numbers into one direct model ranking.
+
+The notebook also saves the experiment log at `experiments/experiment_log.csv`, optimizer learning-rate results at `experiments/member5/optimizer_lr_results.csv`, the final model at `models/member5/final_model.keras`, and its configuration at `models/member5/best_configuration.json`.
 
 ## 6\. How to run
 
@@ -82,6 +104,7 @@ pip install jupyterlab
 2. **Prepare the data.** Run all cells of `notebooks/02\_data\_preprocessing.ipynb`. It creates `prepared\_data.npz` next to the notebook.
 3. **Run the baselines.** Run all cells of `notebooks/BaselineModels.ipynb`. It reads `prepared\_data.npz` from the same folder and writes the result tables next to the notebook.
 4. **Run the Neural Network notebooks.** Run all cells of `notebooks/03\_model\_a\_simplernn.ipynb` and `notebooks/04\_models\_b\_c\_lstm\_gru.ipynb`. Both read `rul\_cap`, `train` and `models` from `configs/default.json`, and notebook 04 also defines the shared functions itself when the milestone-3 modules are not in `src/` yet. They download the data if it is missing, save their histories, their learning curves and their parameter-count tables under `experiments/runs/`, and add their rows to `experiments/experiment\_log.csv`.
+5. **Run Member 5 experiments.** Run all cells of `notebooks/05-experiments.ipynb` from top to bottom. It performs the architecture comparison, hyperparameter tuning, ablation studies, three-seed final runs and final test evaluation. It requires `PM_train.csv`, `PM_test.csv` and `PM_truth.csv`; the notebook includes the setup cells it needs from Members 1, 2 and 4.
 
 **On Google Colab:** open the notebook from GitHub (File > Open notebook > GitHub), run it, and upload the files when asked. Notebook 02 asks for the three CSV files, and `BaselineModels.ipynb` asks for `prepared\_data.npz`. Notebooks 03 and 04 clone the repository and download the data themselves.
 
@@ -116,6 +139,8 @@ All random seeds are fixed (`42`).
 │   └── download\_data.py              downloads FD001 and writes the PM\_*.csv files
 ```
 
+**Member 5 files:** `notebooks/05-experiments.ipynb` contains the experiments and optimization workflow. Its additional outputs are `experiments/member5/optimizer_lr_results.csv`, `models/member5/final_model.keras`, and `models/member5/best_configuration.json`. The shared experiment log remains `experiments/experiment_log.csv`.
+
 ## 8\. Project status
 
 |Milestone|Status|
@@ -127,6 +152,7 @@ All random seeds are fixed (`42`).
 |Final: inference pipeline (`predict.py`), demo, report, slides|Planned|
 
 Training runs from the notebooks, or from the terminal with `python -m src.train --model all` once `src/train.py` is merged; the demo command will be added with the inference pipeline.
+**Member 5 progress:** Architecture comparison, hyperparameter tuning, optimizer-specific learning-rate experiments, ablation studies, the `tf.GradientTape` demonstration, three-seed final runs, learning curves and final test evaluation have been completed in `notebooks/05-experiments.ipynb`. The inference pipeline, demo and final project integration remain separate project tasks.
 
 **Still to do**
 
@@ -151,62 +177,3 @@ Training runs from the notebooks, or from the terminal with `python -m src.train
 
 1. A. Saxena and K. Goebel (2008). "Turbofan Engine Degradation Simulation Data Set", NASA Ames Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA.
 2. A. Saxena, K. Goebel, D. Simon and N. Eklund (2008). "Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation", Proceedings of the 1st International Conference on Prognostics and Health Management (PHM08), Denver, CO.
-
-## 11. Member 5 – Experiments and Optimization
-
-Implemented in `notebooks/05-experiments.ipynb`. This section records the experiments performed by Member 5 on the NASA C-MAPSS FD001 sequence track. The notebook includes the setup needed to run Member 5's work independently, using the data preparation, validation utilities and target scale required from the earlier members.
-
-**Experiments performed**
-
-* **LSTM vs GRU:** compared the two recurrent architectures using the selection validation set. The GRU was selected because it achieved a very similar validation RMSE with fewer trainable parameters.
-* **Hyperparameter tuning:** tested learning rate, batch size, optimizer and network width, changing one factor at a time.
-* **Optimizer-specific learning-rate sweep:** tested four learning rates for SGD, SGD with momentum, RMSprop and Adam.
-* **Combined configuration:** compared the combined configuration with the reference configuration and selected the better validation result.
-* **Ablation studies:** evaluated the effect of dropout, gradient clipping, recurrent network depth, early stopping and the `cycle` feature.
-* **Manual training step:** implemented a training step using `tf.GradientTape` and manual gradient clipping.
-* **Final training:** trained the final configuration using three seeds (42, 123 and 2026), generated learning curves and evaluated the final models on the test set in the final evaluation stage.
-
-**Final configuration**
-
-| Setting | Selected value |
-|---|---|
-| Recurrent cell | GRU |
-| Window size | 30 |
-| Recurrent layers | 64 / 32 units |
-| Dense layer | 16 units |
-| Dropout | 0.2 |
-| Optimizer | RMSprop |
-| Learning rate | 0.001 |
-| Gradient clipping | `clipnorm = 1` |
-| Batch size | 128 |
-| Cycle feature | Used |
-
-**Three-seed validation results**
-
-| Metric | Mean | Standard deviation |
-|---|---:|---:|
-| Selection validation RMSE | 24.783 | 1.683 |
-| Validation RMSE | 17.026 | 3.307 |
-| Validation MAE | 12.465 | 2.770 |
-| Validation R2 | 0.889 | 0.043 |
-| Validation NASA score | 167.2 | 105.421 |
-
-**Final test results (three seeds)**
-
-| Metric | Mean | Standard deviation |
-|---|---:|---:|
-| Test RMSE | 25.377 | 2.496 |
-| Test MAE | 19.151 | 1.771 |
-| Test R2 | 0.625 | 0.072 |
-| Test NASA score | 3598.326 | 1787.003 |
-
-The deployment model was selected using the validation selection RMSE only. The test results were used for final evaluation and were not used to tune or select the model. These Member 5 results are reported separately from the model comparison in Section 5; preprocessing and target-definition consistency should be confirmed before comparing the two result tables directly.
-
-**Generated files**
-
-* `experiments/experiment_log.csv` – shared log containing the experiment runs and their hyperparameters and metrics.
-* `experiments/member5/optimizer_lr_results.csv` – optimizer-specific learning-rate sweep results.
-* `experiments/member5/three_seed_validation_summary.csv` – three-seed validation summary.
-* `experiments/member5/final_test_results.csv` and `experiments/member5/final_test_summary.csv` – final test results.
-* `models/member5/final_model.keras` – selected deployment model.
-* `models/member5/best_configuration.json` – selected configuration, seed and preprocessing information required for inference.
